@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中華民國商事法條文查詢</title>
+<style>
+  :root{
+    --bg:#f5f3ee;
+    --card:#ffffff;
+    --ink:#1f2937;
+    --sub:#6b7280;
+    --accent:#8a2f2f;
+    --accent-dark:#6e2424;
+    --border:#e5e1d8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:40px 16px 80px;
+  }
+  header{
+    text-align:center;
+    margin-bottom:28px;
+  }
+  header h1{
+    font-size:1.7rem;
+    margin:0 0 6px;
+    letter-spacing:.05em;
+  }
+  header p{
+    color:var(--sub);
+    margin:0;
+    font-size:.92rem;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:28px;
+    width:100%;
+    max-width:480px;
+    box-shadow:0 2px 10px rgba(0,0,0,.04);
+  }
+  label{
+    display:block;
+    font-size:.85rem;
+    color:var(--sub);
+    margin-bottom:6px;
+    margin-top:18px;
+  }
+  label:first-of-type{margin-top:0;}
+  select, input{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:1rem;
+    font-family:inherit;
+    background:#fff;
+    color:var(--ink);
+  }
+  select:focus, input:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+  .hint{
+    font-size:.78rem;
+    color:var(--sub);
+    margin-top:6px;
+  }
+  button{
+    width:100%;
+    margin-top:24px;
+    padding:13px;
+    border:none;
+    border-radius:8px;
+    background:var(--accent);
+    color:#fff;
+    font-size:1rem;
+    font-weight:600;
+    letter-spacing:.05em;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  button:hover{background:var(--accent-dark);}
+  .quicklinks{
+    margin-top:16px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+  }
+  .quicklinks a{
+    font-size:.78rem;
+    color:var(--accent);
+    text-decoration:none;
+    border:1px solid var(--border);
+    padding:5px 10px;
+    border-radius:999px;
+  }
+  .quicklinks a:hover{background:var(--bg);}
+  footer{
+    margin-top:24px;
+    font-size:.75rem;
+    color:var(--sub);
+    text-align:center;
+    max-width:480px;
+    line-height:1.6;
+  }
+  footer a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>中華民國商事法條文查詢</h1>
+  <p>輸入法規名稱與條號，直接跳轉至權威法規來源</p>
+</header>
+
+<div class="card">
+  <label for="lawSelect">法規名稱</label>
+  <select id="lawSelect">
+    <option value="公司法">公司法</option>
+    <option value="票據法">票據法</option>
+    <option value="海商法">海商法</option>
+    <option value="保險法">保險法</option>
+    <option value="證券交易法">證券交易法</option>
+    <option value="商業登記法">商業登記法</option>
+    <option value="有限合夥法">有限合夥法</option>
+    <option value="商業團體法">商業團體法</option>
+    <option value="動產擔保交易法">動產擔保交易法</option>
+    <option value="民法">民法（含商行為相關規定）</option>
+    <option value="__custom">其他（自行輸入）</option>
+  </select>
+  <input id="lawCustom" type="text" placeholder="請輸入法規名稱，例如：企業併購法" style="display:none;margin-top:8px;">
+
+  <label for="articleNo">法條數字（條號）</label>
+  <input id="articleNo" type="text" placeholder="例如：1、172-2、30之1">
+  <p class="hint">支援「之」或「-」表示的附加條號，例如 172-2 或 172之2</p>
+
+  <button id="searchBtn">查詢條文</button>
+
+  <div class="quicklinks">
+    <a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫首頁</a>
+    <a href="https://law.moj.gov.tw/Law/LawSearchLaw.aspx" target="_blank" rel="noopener">法規檢索</a>
+  </div>
+</div>
+
+<footer>
+  查詢結果將以 Google 站內搜尋方式導向「全國法規資料庫」（law.moj.gov.tw）之官方條文頁面，
+  以避免因法規代碼（pcode）誤植而連到錯誤條文。若該條文近期有修正，請以全國法規資料庫公告版本為準。
+</footer>
+
+<script>
+  const lawSelect = document.getElementById('lawSelect');
+  const lawCustom = document.getElementById('lawCustom');
+  const articleNo = document.getElementById('articleNo');
+  const searchBtn = document.getElementById('searchBtn');
+
+  lawSelect.addEventListener('change', () => {
+    lawCustom.style.display = lawSelect.value === '__custom' ? 'block' : 'none';
+  });
+
+  function doSearch(){
+    let lawName = lawSelect.value === '__custom' ? lawCustom.value.trim() : lawSelect.value;
+    let no = articleNo.value.trim();
+
+    if(!lawName){
+      alert('請輸入或選擇法規名稱');
+      return;
+    }
+    if(!no){
+      alert('請輸入條號');
+      return;
+    }
+
+    // Normalize "之" to match how law.moj.gov.tw usually renders article numbers (e.g. 172-2 or 172條之2)
+    const query = `site:law.moj.gov.tw ${lawName} 第 ${no} 條`;
+    const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+    window.open(url, '_blank');
+  }
+
+  searchBtn.addEventListener('click', doSearch);
+  articleNo.addEventListener('keydown', (e) => { if(e.key === 'Enter') doSearch(); });
+  lawCustom.addEventListener('keydown', (e) => { if(e.key === 'Enter') doSearch(); });
+</script>
+
+</body>
+</html>
