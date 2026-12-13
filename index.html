@@ -142,6 +142,43 @@
   footer a{color:var(--accent);}
   footer .updated-line{font-size:.88rem;color:var(--ink);}
   footer .updated-line time{color:var(--accent);font-weight:700;}
+
+  /* first-visit disclaimer gate */
+  #disclaimerOverlay{
+    position:fixed;inset:0;z-index:100;background:rgba(20,16,12,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;
+  }
+  #disclaimerOverlay[hidden]{display:none;}
+  .disclaimer-card{
+    background:var(--card);color:var(--ink);border:1px solid var(--border);
+    border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35);
+    max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:28px 28px 22px;
+  }
+  .disclaimer-card h2{margin:0 0 4px;font-size:1.35rem;letter-spacing:.06em;text-align:center;}
+  .disclaimer-card .d-sub{text-align:center;color:var(--sub);font-size:.85rem;margin:0 0 16px;}
+  .disclaimer-card p{font-size:.94rem;margin:0 0 .7em;}
+  .disclaimer-card ul{margin:0 0 .7em;padding-left:1.3em;font-size:.94rem;}
+  .disclaimer-card li{margin-bottom:.35em;}
+  .agree-row{
+    display:flex;gap:9px;align-items:flex-start;margin:18px 0 14px;
+    background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;
+    font-size:.94rem;cursor:pointer;
+  }
+  .agree-row input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent);flex:none;}
+  .disclaimer-actions{display:flex;gap:10px;}
+  #agreeBtn{
+    flex:1;padding:13px;border:none;border-radius:12px;cursor:pointer;font-family:inherit;
+    background:var(--accent);color:#fff;font-size:1rem;font-weight:700;letter-spacing:.05em;
+  }
+  html[data-theme="dark"] #agreeBtn{color:#221f1b;}
+  #agreeBtn:disabled{opacity:.45;cursor:not-allowed;}
+  #disagreeBtn{
+    padding:13px 18px;border:1px solid var(--border);border-radius:12px;cursor:pointer;
+    background:transparent;color:var(--sub);font-size:.95rem;font-family:inherit;
+  }
+  #disagreeBtn:hover{color:var(--accent);border-color:var(--accent);}
+  #disclaimerNote{display:none;color:var(--accent);font-size:.88rem;text-align:center;margin:12px 0 0;}
+  body.gated{overflow:hidden;}
   @media (max-width:560px){
     body{padding:24px 10px 56px;}
     header h1{font-size:1.45rem;}
@@ -156,6 +193,31 @@
 </style>
 </head>
 <body>
+
+<div id="disclaimerOverlay" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+  <div class="disclaimer-card">
+    <h2 id="disclaimerTitle">免責聲明</h2>
+    <p class="d-sub">進入本站前，請先閱讀並同意以下聲明</p>
+    <p>本站「中華民國法條文查詢」為<strong>非官方、非營利</strong>之查詢工具，僅供<strong>教育與資訊參考</strong>用途，與法務部、全國法規資料庫或任何政府機關、公司、團體均無隸屬或合作關係。</p>
+    <ul>
+      <li>本站內容<strong>不構成法律意見</strong>，亦不建立律師與當事人關係；涉及具體案件或權利義務時，請諮詢合格律師或主管機關。</li>
+      <li>條文資料為 <span id="disclaimerDate">2026 年 12 月 13 日</span> 之快照，法規可能於其後修正、廢止或另定施行日期；本站不保證內容即時、完整或正確。</li>
+      <li>正式引用、申報或主張權利前，請以<strong>全國法規資料庫</strong>或總統府公報公布之版本為準（每則條文下方附有官方原文連結）。</li>
+      <li>因使用或無法使用本站內容所生之任何直接或間接損害，本站不負賠償責任，使用者應自行判斷並承擔風險。</li>
+      <li>搜尋完全在您的瀏覽器本機進行，本站不蒐集您的查詢內容。</li>
+    </ul>
+    <label class="agree-row" for="agreeCheck">
+      <input type="checkbox" id="agreeCheck">
+      <span>我已閱讀、瞭解並同意上述免責聲明</span>
+    </label>
+    <div class="disclaimer-actions">
+      <button id="agreeBtn" type="button" disabled>我同意，進入網站</button>
+      <button id="disagreeBtn" type="button">不同意</button>
+    </div>
+    <p id="disclaimerNote">您需要同意免責聲明才能進入本站。若不同意，可改至<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">法務部全國法規資料庫</a>查詢。</p>
+  </div>
+</div>
+<noscript><style>#disclaimerOverlay{display:none;}</style></noscript>
 <div class="wrap">
   <header>
     <h1>中華民國法條文查詢</h1>
@@ -196,7 +258,7 @@
   <footer>
     <p class="updated-line">網站資訊最後更新日期：<time id="updatedFoot" datetime="2026-12-13">2026 年 12 月 13 日</time>（條文資料快照日期；各法規修正日期標示於法規篩選與瀏覽卡片）</p>
     <p>資料來源：<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">法務部全國法規資料庫</a>，依政府資料開放授權條款第 1 版使用。本站將條文快照內建於網頁中，搜尋完全在本機瀏覽器進行，不會把查詢送往任何搜尋引擎。</p>
-    <p>免責聲明：本站為非官方查詢工具，內容僅供參考，不構成法律意見。法規可能於快照日期後修正，正式引用前請以全國法規資料庫或總統府公報公布之版本為準；每則條文下方附有官方原文連結可供核對。</p>
+    <p><a href="#" id="disclaimerLink">免責聲明</a>：本站為非官方查詢工具，內容僅供參考，不構成法律意見。法規可能於快照日期後修正，正式引用前請以全國法規資料庫或總統府公報公布之版本為準；每則條文下方附有官方原文連結可供核對。</p>
   </footer>
 </div>
 <script src="data.js"></script>
@@ -628,6 +690,57 @@ $("themeBtn").addEventListener("click", () => {
   try{ localStorage.setItem("commercial-law-theme", document.documentElement.dataset.theme); }catch(e){}
   applyThemeLabel();
 });
+
+
+/* ---------- first-visit disclaimer gate ---------- */
+const DISCLAIMER_VERSION = "2026-12-13";
+const overlay = $("disclaimerOverlay");
+$("disclaimerDate").textContent = fmtDate(DATA.updated);
+function disclaimerAgreed(){
+  try{ return localStorage.getItem("commercial-law-disclaimer") === DISCLAIMER_VERSION; }
+  catch(e){ return false; }
+}
+function showDisclaimer(){
+  overlay.hidden = false;
+  document.body.classList.add("gated");
+  $("agreeCheck").checked = disclaimerAgreed();
+  $("agreeBtn").disabled = !$("agreeCheck").checked;
+  $("agreeBtn").textContent = disclaimerAgreed() ? "關閉" : "我同意，進入網站";
+  $("disclaimerNote").style.display = "none";
+  $("agreeCheck").focus();
+}
+function hideDisclaimer(){
+  overlay.hidden = true;
+  document.body.classList.remove("gated");
+}
+$("agreeCheck").addEventListener("change", e => {
+  $("agreeBtn").disabled = !e.target.checked;
+});
+$("agreeBtn").addEventListener("click", () => {
+  if(!$("agreeCheck").checked) return;
+  try{ localStorage.setItem("commercial-law-disclaimer", DISCLAIMER_VERSION); }catch(e){}
+  hideDisclaimer();
+  qInput.focus();
+});
+$("disagreeBtn").addEventListener("click", () => {
+  if(disclaimerAgreed()){ hideDisclaimer(); return; }
+  $("disclaimerNote").style.display = "block";
+});
+$("disclaimerLink").addEventListener("click", e => {
+  e.preventDefault();
+  showDisclaimer();
+});
+overlay.addEventListener("keydown", e => {
+  if(e.key === "Tab"){
+    const focusables = overlay.querySelectorAll("input, button, a[href]");
+    const list = [...focusables].filter(el => !el.disabled && el.offsetParent !== null);
+    if(!list.length) return;
+    const first = list[0], last = list[list.length - 1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+});
+if(disclaimerAgreed()) hideDisclaimer(); else showDisclaimer();
 
 /* ---------- init ---------- */
 (function init(){
