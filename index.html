@@ -4,193 +4,644 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>中華民國商事法條文查詢</title>
+<meta name="description" content="輸入條號或關鍵字，在本頁即時搜尋公司法、票據法、海商法、保險法、證券交易法等商事法規條文，不需連線至搜尋引擎。">
 <style>
   :root{
-    --bg:#f5f3ee;
-    --card:#ffffff;
-    --ink:#1f2937;
-    --sub:#6b7280;
-    --accent:#8a2f2f;
-    --accent-dark:#6e2424;
-    --border:#e5e1d8;
+    --bg:#f5f3ee; --card:#ffffff; --ink:#1f2937; --sub:#6b7280;
+    --accent:#8a2f2f; --accent-dark:#6e2424; --accent-soft:#f7e8e8;
+    --border:#e5e1d8; --mark:#fde68a; --chip:#ffffff;
+    --article-size:1rem; --shadow:0 2px 10px rgba(0,0,0,.05);
+  }
+  html[data-theme="dark"]{
+    --bg:#171512; --card:#221f1b; --ink:#ece7dd; --sub:#a89f91;
+    --accent:#e08a8a; --accent-dark:#eda9a9; --accent-soft:#3a2727;
+    --border:#3a352e; --mark:#7c5c10; --chip:#221f1b;
+    --shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme:dark){
+    html:not([data-theme="light"]){
+      --bg:#171512; --card:#221f1b; --ink:#ece7dd; --sub:#a89f91;
+      --accent:#e08a8a; --accent-dark:#eda9a9; --accent-soft:#3a2727;
+      --border:#3a352e; --mark:#7c5c10; --chip:#221f1b;
+      --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
   }
   *{box-sizing:border-box;}
   body{
-    margin:0;
-    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-    background:var(--bg);
-    color:var(--ink);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    padding:40px 16px 80px;
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    padding:36px 16px 72px; line-height:1.65;
   }
-  header{
-    text-align:center;
-    margin-bottom:28px;
+  .wrap{max-width:880px;margin:0 auto;}
+  header{text-align:center;margin-bottom:22px;}
+  header h1{font-size:1.85rem;margin:0 0 6px;letter-spacing:.05em;}
+  header .sub{color:var(--sub);margin:0;font-size:.95rem;}
+  .updated{
+    margin:12px auto 0;display:inline-block;font-size:.85rem;color:var(--sub);
+    border:1px solid var(--border);background:var(--card);border-radius:999px;padding:4px 14px;
   }
-  header h1{
-    font-size:1.7rem;
-    margin:0 0 6px;
-    letter-spacing:.05em;
+  .updated time{color:var(--accent);font-weight:700;}
+  .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+  .stats span{font-size:.8rem;color:var(--sub);}
+  .stats b{color:var(--ink);}
+  .searchbox{
+    position:sticky;top:10px;z-index:20;background:var(--card);
+    border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);
+    padding:16px;
   }
-  header p{
-    color:var(--sub);
-    margin:0;
-    font-size:.92rem;
+  .searchrow{display:flex;gap:8px;}
+  .inputwrap{position:relative;flex:1;}
+  #q{
+    width:100%;padding:14px 42px 14px 16px;font-size:1.08rem;font-family:inherit;
+    border:2px solid var(--border);border-radius:12px;background:var(--bg);color:var(--ink);
   }
-  .card{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:28px;
-    width:100%;
-    max-width:480px;
-    box-shadow:0 2px 10px rgba(0,0,0,.04);
+  #q:focus{outline:none;border-color:var(--accent);}
+  #clearBtn{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:32px;height:32px;border:none;border-radius:50%;cursor:pointer;
+    background:transparent;color:var(--sub);font-size:1.05rem;display:none;
   }
-  label{
-    display:block;
-    font-size:.85rem;
-    color:var(--sub);
-    margin-bottom:6px;
-    margin-top:18px;
-  }
-  label:first-of-type{margin-top:0;}
-  select, input{
-    width:100%;
-    padding:11px 12px;
-    border:1px solid var(--border);
-    border-radius:8px;
-    font-size:1rem;
+  #clearBtn:hover{background:var(--accent-soft);color:var(--accent);}
+  #searchBtn{
+    padding:0 22px;border:none;border-radius:12px;cursor:pointer;
+    background:var(--accent);color:#fff;font-size:1rem;font-weight:700;letter-spacing:.08em;
     font-family:inherit;
-    background:#fff;
-    color:var(--ink);
   }
-  select:focus, input:focus{
-    outline:none;
-    border-color:var(--accent);
+  html[data-theme="dark"] #searchBtn{color:#221f1b;}
+  #searchBtn:hover{background:var(--accent-dark);}
+  .hint{font-size:.8rem;color:var(--sub);margin:10px 2px 0;}
+  .examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;}
+  .examples .lbl{font-size:.78rem;color:var(--sub);}
+  .chip{
+    font-size:.8rem;border:1px solid var(--border);background:var(--chip);color:var(--accent);
+    padding:3px 11px;border-radius:999px;cursor:pointer;font-family:inherit;
   }
-  .hint{
-    font-size:.78rem;
-    color:var(--sub);
-    margin-top:6px;
+  .chip:hover{background:var(--accent-soft);}
+  .lawchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+  .lawchip{
+    font-size:.85rem;border:1px solid var(--border);background:var(--chip);color:var(--ink);
+    padding:5px 13px;border-radius:999px;cursor:pointer;font-family:inherit;
   }
-  button{
-    width:100%;
-    margin-top:24px;
-    padding:13px;
-    border:none;
-    border-radius:8px;
-    background:var(--accent);
-    color:#fff;
-    font-size:1rem;
-    font-weight:600;
-    letter-spacing:.05em;
-    cursor:pointer;
-    transition:background .15s ease;
+  .lawchip small{color:var(--sub);margin-left:4px;}
+  .lawchip:hover{border-color:var(--accent);}
+  .lawchip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+  .lawchip.active small{color:rgba(255,255,255,.8);}
+  html[data-theme="dark"] .lawchip.active{color:#221f1b;}
+  html[data-theme="dark"] .lawchip.active small{color:rgba(34,31,27,.75);}
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 2px 12px;
   }
-  button:hover{background:var(--accent-dark);}
-  .quicklinks{
-    margin-top:16px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    justify-content:center;
+  #summary{font-size:.92rem;color:var(--sub);margin-right:auto;}
+  #summary b{color:var(--ink);}
+  .toolbtn, .toolbar select{
+    font-size:.82rem;font-family:inherit;border:1px solid var(--border);
+    background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;
   }
-  .quicklinks a{
-    font-size:.78rem;
-    color:var(--accent);
-    text-decoration:none;
-    border:1px solid var(--border);
-    padding:5px 10px;
-    border-radius:999px;
+  .toolbtn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700;}
+  .lawgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:6px;}
+  .lawcard{
+    text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:16px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:var(--shadow);
   }
-  .quicklinks a:hover{background:var(--bg);}
+  .lawcard:hover{border-color:var(--accent);}
+  .lawcard h3{margin:0 0 4px;font-size:1.08rem;}
+  .lawcard p{margin:0;font-size:.8rem;color:var(--sub);}
+  .result{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:18px 20px;margin-bottom:12px;box-shadow:var(--shadow);
+  }
+  .result .head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;}
+  .result .lawname{font-size:.82rem;font-weight:700;color:var(--accent);letter-spacing:.04em;}
+  .result h3{margin:0;font-size:1.12rem;}
+  .result .chapter{font-size:.8rem;color:var(--sub);width:100%;}
+  .result .body{margin-top:10px;font-size:var(--article-size);}
+  .result .body p{margin:0 0 .55em;text-indent:0;}
+  .result .body p.subitem{padding-left:1.6em;text-indent:-1.6em;}
+  .result mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px;}
+  .result .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+  .result .actions button,.result .actions a{
+    font-size:.78rem;font-family:inherit;border:1px solid var(--border);background:transparent;
+    color:var(--sub);border-radius:999px;padding:3px 11px;cursor:pointer;text-decoration:none;
+  }
+  .result .actions button:hover,.result .actions a:hover{color:var(--accent);border-color:var(--accent);}
+  .result .actions button.saved{color:var(--accent);border-color:var(--accent);background:var(--accent-soft);}
+  .empty{
+    text-align:center;color:var(--sub);background:var(--card);border:1px dashed var(--border);
+    border-radius:14px;padding:36px 20px;
+  }
+  #moreBtn{
+    display:none;margin:6px auto 0;padding:11px 30px;border:1px solid var(--accent);
+    background:transparent;color:var(--accent);border-radius:999px;font-size:.95rem;
+    font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  #moreBtn:hover{background:var(--accent-soft);}
   footer{
-    margin-top:24px;
-    font-size:.75rem;
-    color:var(--sub);
-    text-align:center;
-    max-width:480px;
-    line-height:1.6;
+    margin-top:36px;font-size:.8rem;color:var(--sub);line-height:1.8;
+    border-top:1px solid var(--border);padding-top:18px;
   }
   footer a{color:var(--accent);}
+  footer .updated-line{font-size:.88rem;color:var(--ink);}
+  footer .updated-line time{color:var(--accent);font-weight:700;}
+  @media (max-width:560px){
+    body{padding:24px 10px 56px;}
+    header h1{font-size:1.45rem;}
+    #searchBtn{padding:0 14px;}
+    .result{padding:14px 15px;}
+  }
+  @media print{
+    .searchbox,.toolbar,#moreBtn,.result .actions{display:none !important;}
+    body{background:#fff;padding:0;}
+    .result{box-shadow:none;break-inside:avoid;}
+  }
 </style>
 </head>
 <body>
+<div class="wrap">
+  <header>
+    <h1>中華民國商事法條文查詢</h1>
+    <p class="sub">在搜尋欄輸入條號或關鍵字，結果直接顯示在本頁——不連線至 Google 或任何線上搜尋。</p>
+    <p class="updated">網站資訊最後更新日期：<time id="updatedTop" datetime="2026-12-13">2026 年 12 月 13 日</time></p>
+    <div class="stats" id="stats"></div>
+  </header>
 
-<header>
-  <h1>中華民國商事法條文查詢</h1>
-  <p>輸入法規名稱與條號，直接跳轉至權威法規來源</p>
-</header>
-
-<div class="card">
-  <label for="lawSelect">法規名稱</label>
-  <select id="lawSelect">
-    <option value="公司法">公司法</option>
-    <option value="票據法">票據法</option>
-    <option value="海商法">海商法</option>
-    <option value="保險法">保險法</option>
-    <option value="證券交易法">證券交易法</option>
-    <option value="商業登記法">商業登記法</option>
-    <option value="有限合夥法">有限合夥法</option>
-    <option value="商業團體法">商業團體法</option>
-    <option value="動產擔保交易法">動產擔保交易法</option>
-    <option value="民法">民法（含商行為相關規定）</option>
-    <option value="__custom">其他（自行輸入）</option>
-  </select>
-  <input id="lawCustom" type="text" placeholder="請輸入法規名稱，例如：企業併購法" style="display:none;margin-top:8px;">
-
-  <label for="articleNo">法條數字（條號）</label>
-  <input id="articleNo" type="text" placeholder="例如：1、172-2、30之1">
-  <p class="hint">支援「之」或「-」表示的附加條號，例如 172-2 或 172之2</p>
-
-  <button id="searchBtn">查詢條文</button>
-
-  <div class="quicklinks">
-    <a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫首頁</a>
-    <a href="https://law.moj.gov.tw/Law/LawSearchLaw.aspx" target="_blank" rel="noopener">法規檢索</a>
+  <div class="searchbox">
+    <div class="searchrow">
+      <div class="inputwrap">
+        <input id="q" type="search" autocomplete="off" autofocus
+               aria-label="搜尋條號或關鍵字"
+               placeholder="輸入條號或關鍵字，例如：172-2、公司法 172、董事會、支票">
+        <button id="clearBtn" type="button" aria-label="清除搜尋">✕</button>
+      </div>
+      <button id="searchBtn" type="button">搜尋</button>
+    </div>
+    <p class="hint">支援：條號（172、172-2、172之2、第一百七十二條）、法規＋條號（保險法 64）、區間（172~175）、多條（172,173）、多關鍵字（董事 選任）。按 <b>/</b> 快速聚焦搜尋欄。</p>
+    <div class="examples" id="examples"></div>
+    <div class="lawchips" id="lawChips" role="group" aria-label="法規篩選"></div>
   </div>
+
+  <div class="toolbar">
+    <div id="summary" aria-live="polite"></div>
+    <button class="toolbtn" id="bookmarkToggle" type="button" title="只顯示收藏的條文">★ 收藏</button>
+    <button class="toolbtn" id="fontBtn" type="button" title="調整條文字體大小">字體 A</button>
+    <button class="toolbtn" id="themeBtn" type="button" title="切換深色／淺色模式">深色</button>
+    <select id="sortSel" aria-label="排序方式">
+      <option value="relevance">依相關度</option>
+      <option value="law">依法規順序</option>
+    </select>
+  </div>
+
+  <main id="results"></main>
+  <button id="moreBtn" type="button">顯示更多結果</button>
+
+  <footer>
+    <p class="updated-line">網站資訊最後更新日期：<time id="updatedFoot" datetime="2026-12-13">2026 年 12 月 13 日</time>（條文資料快照日期；各法規修正日期標示於法規篩選與瀏覽卡片）</p>
+    <p>資料來源：<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">法務部全國法規資料庫</a>，依政府資料開放授權條款第 1 版使用。本站將條文快照內建於網頁中，搜尋完全在本機瀏覽器進行，不會把查詢送往任何搜尋引擎。</p>
+    <p>免責聲明：本站為非官方查詢工具，內容僅供參考，不構成法律意見。法規可能於快照日期後修正，正式引用前請以全國法規資料庫或總統府公報公布之版本為準；每則條文下方附有官方原文連結可供核對。</p>
+  </footer>
 </div>
-
-<footer>
-  查詢結果將以 Google 站內搜尋方式導向「全國法規資料庫」（law.moj.gov.tw）之官方條文頁面，
-  以避免因法規代碼（pcode）誤植而連到錯誤條文。若該條文近期有修正，請以全國法規資料庫公告版本為準。
-</footer>
-
+<script src="data.js"></script>
 <script>
-  const lawSelect = document.getElementById('lawSelect');
-  const lawCustom = document.getElementById('lawCustom');
-  const articleNo = document.getElementById('articleNo');
-  const searchBtn = document.getElementById('searchBtn');
+"use strict";
+const DATA = window.LAW_DATA || {updated:"2026-12-13", laws:[]};
+const PAGE = 60;
+let activeLaw = "";            // "" = all laws
+let bookmarksOnly = false;
+let shown = PAGE;
+let currentResults = [];
+let currentKeywords = [];
 
-  lawSelect.addEventListener('change', () => {
-    lawCustom.style.display = lawSelect.value === '__custom' ? 'block' : 'none';
+const $ = id => document.getElementById(id);
+const qInput = $("q"), resultsEl = $("results"), summaryEl = $("summary"), moreBtn = $("moreBtn");
+
+/* ---------- data preparation ---------- */
+const ARTICLES = [];
+DATA.laws.forEach((law, li) => {
+  law.articles.forEach(([no, chapter, paras]) => {
+    ARTICLES.push({
+      id: law.name + "|" + no, law: law.name, pcode: law.pcode, lawIndex: li,
+      no, base: parseInt(no, 10), chapter, paras,
+      text: paras.join("\n"),
+      hay: (law.name + " " + chapter + " 第" + no + "條 " + paras.join(" ")).toLowerCase()
+    });
   });
+});
 
-  function doSearch(){
-    let lawName = lawSelect.value === '__custom' ? lawCustom.value.trim() : lawSelect.value;
-    let no = articleNo.value.trim();
+function fmtDate(iso){
+  const [y,m,d] = iso.split("-").map(Number);
+  return y + " 年 " + m + " 月 " + d + " 日";
+}
+$("updatedTop").textContent = fmtDate(DATA.updated);
+$("updatedTop").dateTime = DATA.updated;
+$("updatedFoot").textContent = fmtDate(DATA.updated);
+$("updatedFoot").dateTime = DATA.updated;
+$("stats").innerHTML =
+  "<span><b>" + DATA.laws.length + "</b> 部法規</span><span>·</span>" +
+  "<span><b>" + ARTICLES.length.toLocaleString() + "</b> 條條文</span><span>·</span>" +
+  "<span>本機即時搜尋</span>";
 
-    if(!lawName){
-      alert('請輸入或選擇法規名稱');
-      return;
+/* ---------- query parsing ---------- */
+const ALIASES = [
+  ["證券交易法","證券交易法"],["證交法","證券交易法"],["證券法","證券交易法"],
+  ["動產擔保交易法","動產擔保交易法"],["動產擔保","動產擔保交易法"],
+  ["商業登記法","商業登記法"],["商登法","商業登記法"],["商業登記","商業登記法"],
+  ["有限合夥法","有限合夥法"],["有限合夥","有限合夥法"],
+  ["商業團體法","商業團體法"],["商業團體","商業團體法"],
+  ["公司法","公司法"],["票據法","票據法"],["海商法","海商法"],
+  ["保險法","保險法"],["民法","民法"]
+];
+const CN_DIGITS = {"零":0,"一":1,"二":2,"兩":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+function cnToNum(s){
+  if(!/^[零一二兩三四五六七八九十百千]+$/.test(s)) return null;
+  let total = 0, num = 0;
+  for(const ch of s){
+    if(ch in CN_DIGITS) num = CN_DIGITS[ch];
+    else if(ch === "十"){ total += (num || 1) * 10; num = 0; }
+    else if(ch === "百"){ total += (num || 1) * 100; num = 0; }
+    else if(ch === "千"){ total += (num || 1) * 1000; num = 0; }
+  }
+  return total + num;
+}
+function normalize(raw){
+  return raw.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+            .replace(/～/g, "~").trim();
+}
+// Turn one token into an article number like "172" / "172-2", or null.
+function parseArticleNo(token){
+  let t = token.replace(/^第/, "").replace(/條$/, "");
+  t = t.replace(/條之/, "-").replace(/之/, "-").replace(/\./, "-");
+  if(/^\d+(?:-\d+)?$/.test(t)) return t;
+  const parts = t.split("-");
+  if(parts.length <= 2){
+    const nums = parts.map(p => /^\d+$/.test(p) ? Number(p) : cnToNum(p));
+    if(nums.every(n => n !== null && n > 0)) return nums.join("-");
+  }
+  return null;
+}
+function parseQuery(raw){
+  let q = normalize(raw);
+  const parsed = {law:"", numbers:[], range:null, keywords:[]};
+  if(!q) return parsed;
+
+  // Law name attached to a number, e.g. 公司法172 / 公司法 第172條 / 172 公司法
+  for(const [alias, law] of ALIASES){
+    if(q === alias){ parsed.law = law; return parsed; }
+    const esc = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const m = q.match(new RegExp("^" + esc + "\\s*(?:第\\s*)?(.+)$")) ||
+              q.match(new RegExp("^(.+?)\\s*" + esc + "$"));
+    if(m && parseArticleNo(m[1].trim().replace(/\s+/g,""))){
+      parsed.law = law;
+      q = m[1].trim();
+      break;
     }
-    if(!no){
-      alert('請輸入條號');
-      return;
+    if(q.startsWith(alias + " ") || q.startsWith(alias + "　")){
+      parsed.law = law;
+      q = q.slice(alias.length).trim();
+      break;
     }
-
-    // Normalize "之" to match how law.moj.gov.tw usually renders article numbers (e.g. 172-2 or 172條之2)
-    const query = `site:law.moj.gov.tw ${lawName} 第 ${no} 條`;
-    const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-    window.open(url, '_blank');
   }
 
-  searchBtn.addEventListener('click', doSearch);
-  articleNo.addEventListener('keydown', (e) => { if(e.key === 'Enter') doSearch(); });
-  lawCustom.addEventListener('keydown', (e) => { if(e.key === 'Enter') doSearch(); });
-</script>
+  // Range: 172~175 or 172至175
+  const range = q.match(/^(\d+)\s*(?:~|至)\s*(\d+)$/);
+  if(range){
+    parsed.range = [Number(range[1]), Number(range[2])].sort((a,b)=>a-b);
+    return parsed;
+  }
 
+  const tokens = q.split(/[\s,，、]+/).filter(Boolean);
+  const numbers = tokens.map(parseArticleNo);
+  if(tokens.length && numbers.every(n => n !== null)){
+    parsed.numbers = numbers;
+    return parsed;
+  }
+  // Mixed: leading number + keywords, e.g. "172 股東會"
+  tokens.forEach((tok, i) => {
+    if(numbers[i] !== null && parsed.numbers.length === 0 && i === 0) parsed.numbers.push(numbers[i]);
+    else parsed.keywords.push(tok.toLowerCase());
+  });
+  return parsed;
+}
+
+/* ---------- search ---------- */
+function search(raw){
+  const p = parseQuery(raw);
+  currentKeywords = p.keywords;
+  const lawFilter = p.law || activeLaw;
+  let pool = ARTICLES.filter(a => !lawFilter || a.law === lawFilter);
+  if(bookmarksOnly){
+    const marks = loadBookmarks();
+    pool = pool.filter(a => marks.has(a.id));
+  }
+  if(!raw.trim() && !lawFilter && !bookmarksOnly) return {mode:"browse", items:[]};
+  if(!raw.trim() || (p.law && !p.numbers.length && !p.range && !p.keywords.length)){
+    return {mode:"law", law:lawFilter,
+            items: pool.map(a => ({a, score:0})).sort((x,y)=>x.a.base-y.a.base || x.a.no.localeCompare(y.a.no,"en",{numeric:true}))};
+  }
+
+  const scored = [];
+  for(const a of pool){
+    let score = 0;
+    if(p.range){
+      if(a.base < p.range[0] || a.base > p.range[1]) continue;
+      score = 100 - (a.no.includes("-") ? 1 : 0);
+    } else if(p.numbers.length){
+      let best = 0;
+      for(const n of p.numbers){
+        if(a.no === n) best = Math.max(best, 1000);
+        else if(!n.includes("-") && a.base === Number(n)) best = Math.max(best, 500);
+      }
+      if(!best) continue;
+      score = best;
+    }
+    if(p.keywords.length){
+      let ok = true, kwScore = 0;
+      for(const kw of p.keywords){
+        const idx = a.hay.indexOf(kw);
+        if(idx < 0){ ok = false; break; }
+        let count = 0, pos = idx;
+        while(pos >= 0 && count < 8){ count++; pos = a.hay.indexOf(kw, pos + kw.length); }
+        kwScore += 10 + count * 3;
+        if(a.chapter.toLowerCase().includes(kw)) kwScore += 25;
+        if(a.law.toLowerCase().includes(kw)) kwScore += 15;
+        if(a.paras[0] && a.paras[0].toLowerCase().includes(kw)) kwScore += 8;
+      }
+      if(!ok) continue;
+      score += kwScore;
+    }
+    scored.push({a, score});
+  }
+  if($("sortSel").value === "law"){
+    scored.sort((x,y)=>x.a.lawIndex-y.a.lawIndex || x.a.base-y.a.base ||
+                       x.a.no.localeCompare(y.a.no,"en",{numeric:true}));
+  } else {
+    scored.sort((x,y)=>y.score-x.score || x.a.lawIndex-y.a.lawIndex || x.a.base-y.a.base);
+  }
+  return {mode:"results", items:scored, parsed:p};
+}
+
+/* ---------- rendering ---------- */
+function esc(s){
+  return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function highlight(text){
+  let out = esc(text);
+  for(const kw of currentKeywords){
+    if(!kw) continue;
+    const re = new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+    out = out.replace(re, m => "<mark>" + m + "</mark>");
+  }
+  return out;
+}
+function loadBookmarks(){
+  try{ return new Set(JSON.parse(localStorage.getItem("commercial-law-bookmarks") || "[]")); }
+  catch(e){ return new Set(); }
+}
+function saveBookmarks(set){
+  try{ localStorage.setItem("commercial-law-bookmarks", JSON.stringify([...set])); }catch(e){}
+}
+const SUBITEM = /^[一二三四五六七八九十]+、|^[（(][一二三四五六七八九十]+[）)]|^\d+[.、]/;
+
+function articleCard(a, expandAll){
+  const marks = loadBookmarks();
+  const long = a.paras.length > 4 || a.text.length > 700;
+  const shownParas = (long && !expandAll) ? a.paras.slice(0, 3) : a.paras;
+  const parasHtml = shownParas.map(p =>
+    '<p class="' + (SUBITEM.test(p) ? "subitem" : "") + '">' + highlight(p) + "</p>").join("");
+  const official = "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=" + a.pcode + "&flno=" + a.no;
+  return '<article class="result" id="art-' + esc(a.id) + '">' +
+    '<div class="head"><span class="lawname">' + esc(a.law) + "</span>" +
+    "<h3>第 " + esc(a.no) + " 條</h3>" +
+    (a.chapter ? '<span class="chapter">' + highlight(a.chapter) + "</span>" : "") +
+    "</div>" +
+    '<div class="body">' + parasHtml + "</div>" +
+    '<div class="actions">' +
+      (long && !expandAll ? '<button type="button" data-act="expand" data-id="' + esc(a.id) + '">展開全文（共 ' + a.paras.length + ' 段）</button>' : "") +
+      '<button type="button" data-act="copy" data-id="' + esc(a.id) + '">複製條文</button>' +
+      '<button type="button" data-act="link" data-id="' + esc(a.id) + '">複製連結</button>' +
+      '<button type="button" data-act="bookmark" data-id="' + esc(a.id) + '" class="' + (marks.has(a.id) ? "saved" : "") + '">' +
+        (marks.has(a.id) ? "★ 已收藏" : "☆ 收藏") + "</button>" +
+      '<a href="' + official + '" target="_blank" rel="noopener">官方原文 ↗</a>' +
+    "</div></article>";
+}
+
+function renderBrowse(){
+  summaryEl.innerHTML = "選擇一部法規瀏覽全部條文，或直接在上方輸入條號／關鍵字搜尋。";
+  resultsEl.innerHTML = '<div class="lawgrid">' + DATA.laws.map(law =>
+    '<button type="button" class="lawcard" data-law="' + esc(law.name) + '">' +
+    "<h3>" + esc(law.name) + "</h3>" +
+    "<p>" + law.articles.length + " 條" + (law.amended ? " · 修正日期：" + esc(law.amended) : "") + "</p>" +
+    "</button>").join("") + "</div>";
+  moreBtn.style.display = "none";
+}
+
+function render(){
+  const raw = qInput.value;
+  $("clearBtn").style.display = raw ? "block" : "none";
+  const res = search(raw);
+  currentResults = res.items;
+  if(res.mode === "browse"){ renderBrowse(); syncUrl(); return; }
+
+  const total = res.items.length;
+  const exact = res.parsed && res.parsed.numbers.length && !res.parsed.keywords.length;
+  if(res.mode === "law"){
+    const law = DATA.laws.find(l => l.name === res.law);
+    summaryEl.innerHTML = "<b>" + esc(res.law || "收藏") + "</b> 共 <b>" + total + "</b> 條" +
+      (law && law.amended ? "（修正日期：" + esc(law.amended) + "）" : "");
+  } else if(total){
+    summaryEl.innerHTML = "找到 <b>" + total.toLocaleString() + "</b> 條結果" +
+      (exact ? "（精確條號排在最前）" : "") + "，搜尋在本機完成。";
+  } else {
+    summaryEl.innerHTML = "找不到符合「<b>" + esc(raw.trim()) + "</b>」的條文。";
+  }
+
+  if(!total){
+    resultsEl.innerHTML = '<div class="empty">沒有結果。試試只輸入條號（如 172）、換個關鍵字（如「董事會」），' +
+      '或確認法規篩選是否選錯——目前篩選：<b>' + esc(activeLaw || "全部法規") + "</b>。</div>";
+    moreBtn.style.display = "none";
+    syncUrl();
+    return;
+  }
+  const expandAll = total <= 3;
+  resultsEl.innerHTML = res.items.slice(0, shown)
+    .map(({a}) => articleCard(a, expandAll)).join("");
+  if(total > shown){
+    moreBtn.style.display = "block";
+    moreBtn.textContent = "顯示更多結果（已顯示 " + shown + " / " + total.toLocaleString() + "）";
+  } else {
+    moreBtn.style.display = "none";
+  }
+  syncUrl();
+}
+
+let urlTimer = null;
+function syncUrl(){
+  clearTimeout(urlTimer);
+  urlTimer = setTimeout(() => {
+    const params = new URLSearchParams();
+    if(qInput.value.trim()) params.set("q", qInput.value.trim());
+    if(activeLaw) params.set("law", activeLaw);
+    const qs = params.toString();
+    history.replaceState(null, "", qs ? "?" + qs : location.pathname);
+  }, 300);
+}
+
+/* ---------- controls ---------- */
+function renderLawChips(){
+  const chips = [{name:"", label:"全部法規", count:ARTICLES.length}]
+    .concat(DATA.laws.map(l => ({name:l.name, label:l.name, count:l.articles.length})));
+  $("lawChips").innerHTML = chips.map(c =>
+    '<button type="button" class="lawchip' + (activeLaw === c.name ? " active" : "") +
+    '" data-law="' + esc(c.name) + '">' + esc(c.label) + "<small>" + c.count + "</small></button>"
+  ).join("");
+}
+const EXAMPLES = ["公司法 172-2", "172", "董事會", "股東會", "支票", "保險契約", "內線交易", "民法 184"];
+function renderExamples(){
+  let recent = [];
+  try{ recent = JSON.parse(localStorage.getItem("commercial-law-recent") || "[]"); }catch(e){}
+  const items = recent.length ? recent.slice(0, 5) : EXAMPLES;
+  $("examples").innerHTML = '<span class="lbl">' + (recent.length ? "最近搜尋：" : "試試看：") + "</span>" +
+    items.map(x => '<button type="button" class="chip" data-q="' + esc(x) + '">' + esc(x) + "</button>").join("");
+}
+function rememberSearch(){
+  const q = qInput.value.trim();
+  if(!q) return;
+  try{
+    let recent = JSON.parse(localStorage.getItem("commercial-law-recent") || "[]");
+    recent = [q].concat(recent.filter(x => x !== q)).slice(0, 8);
+    localStorage.setItem("commercial-law-recent", JSON.stringify(recent));
+  }catch(e){}
+  renderExamples();
+}
+function setQuery(q, law){
+  if(law !== undefined){ activeLaw = law; renderLawChips(); }
+  qInput.value = q;
+  shown = PAGE;
+  render();
+}
+
+let debounce = null;
+qInput.addEventListener("input", () => {
+  clearTimeout(debounce);
+  debounce = setTimeout(() => { shown = PAGE; render(); }, 120);
+});
+qInput.addEventListener("keydown", e => {
+  if(e.key === "Enter"){ rememberSearch(); shown = PAGE; render(); }
+  if(e.key === "Escape"){ setQuery(""); }
+});
+$("searchBtn").addEventListener("click", () => { rememberSearch(); shown = PAGE; render(); });
+$("clearBtn").addEventListener("click", () => { setQuery(""); qInput.focus(); });
+document.addEventListener("keydown", e => {
+  if(e.key === "/" && document.activeElement !== qInput &&
+     !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    e.preventDefault(); qInput.focus(); qInput.select();
+  }
+});
+$("lawChips").addEventListener("click", e => {
+  const btn = e.target.closest("[data-law]");
+  if(!btn) return;
+  activeLaw = btn.dataset.law;
+  shown = PAGE;
+  renderLawChips(); render();
+});
+$("examples").addEventListener("click", e => {
+  const btn = e.target.closest("[data-q]");
+  if(btn){ setQuery(btn.dataset.q); rememberSearch(); }
+});
+resultsEl.addEventListener("click", e => {
+  const card = e.target.closest(".lawcard");
+  if(card){ activeLaw = card.dataset.law; shown = PAGE; renderLawChips(); render(); return; }
+  const btn = e.target.closest("[data-act]");
+  if(!btn) return;
+  const a = ARTICLES.find(x => x.id === btn.dataset.id);
+  if(!a) return;
+  if(btn.dataset.act === "expand"){
+    btn.closest(".result").outerHTML = articleCard(a, true);
+  } else if(btn.dataset.act === "copy"){
+    copyText(a.law + "第" + a.no + "條\n" + a.paras.join("\n"), btn, "已複製 ✓");
+  } else if(btn.dataset.act === "link"){
+    const url = location.origin + location.pathname + "?q=" +
+      encodeURIComponent(a.law + " " + a.no);
+    copyText(url, btn, "連結已複製 ✓");
+  } else if(btn.dataset.act === "bookmark"){
+    const marks = loadBookmarks();
+    if(marks.has(a.id)) marks.delete(a.id); else marks.add(a.id);
+    saveBookmarks(marks);
+    if(bookmarksOnly) render();
+    else btn.outerHTML = '<button type="button" data-act="bookmark" data-id="' + esc(a.id) +
+      '" class="' + (marks.has(a.id) ? "saved" : "") + '">' +
+      (marks.has(a.id) ? "★ 已收藏" : "☆ 收藏") + "</button>";
+  }
+});
+function copyText(text, btn, doneLabel){
+  const done = () => {
+    const old = btn.textContent;
+    btn.textContent = doneLabel;
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){}
+  ta.remove();
+}
+moreBtn.addEventListener("click", () => { shown += PAGE; render(); });
+$("sortSel").addEventListener("change", () => { shown = PAGE; render(); });
+$("bookmarkToggle").addEventListener("click", () => {
+  bookmarksOnly = !bookmarksOnly;
+  if(bookmarksOnly){ activeLaw = ""; renderLawChips(); }
+  $("bookmarkToggle").classList.toggle("active", bookmarksOnly);
+  shown = PAGE; render();
+});
+
+/* font size + theme */
+const FONT_STEPS = ["0.92rem", "1rem", "1.12rem", "1.25rem"];
+let fontIdx = 1;
+try{ fontIdx = Math.min(3, Math.max(0, Number(localStorage.getItem("commercial-law-font") || 1))); }catch(e){}
+function applyFont(){
+  document.documentElement.style.setProperty("--article-size", FONT_STEPS[fontIdx]);
+  $("fontBtn").textContent = "字體 " + ["小","中","大","特大"][fontIdx];
+}
+$("fontBtn").addEventListener("click", () => {
+  fontIdx = (fontIdx + 1) % FONT_STEPS.length;
+  try{ localStorage.setItem("commercial-law-font", String(fontIdx)); }catch(e){}
+  applyFont();
+});
+function applyThemeLabel(){
+  const dark = document.documentElement.dataset.theme === "dark" ||
+    (!document.documentElement.dataset.theme &&
+     window.matchMedia("(prefers-color-scheme: dark)").matches);
+  $("themeBtn").textContent = dark ? "淺色" : "深色";
+}
+try{
+  const savedTheme = localStorage.getItem("commercial-law-theme");
+  if(savedTheme) document.documentElement.dataset.theme = savedTheme;
+}catch(e){}
+$("themeBtn").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme === "dark" ||
+    (!document.documentElement.dataset.theme &&
+     window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  try{ localStorage.setItem("commercial-law-theme", document.documentElement.dataset.theme); }catch(e){}
+  applyThemeLabel();
+});
+
+/* ---------- init ---------- */
+(function init(){
+  const params = new URLSearchParams(location.search);
+  const lawParam = params.get("law");
+  if(lawParam && DATA.laws.some(l => l.name === lawParam)) activeLaw = lawParam;
+  renderLawChips();
+  renderExamples();
+  applyFont();
+  applyThemeLabel();
+  const qParam = params.get("q");
+  if(qParam) qInput.value = qParam;
+  render();
+})();
+</script>
 </body>
 </html>
