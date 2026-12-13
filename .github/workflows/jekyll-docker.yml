@@ -1,4 +1,4 @@
-name: Jekyll site CI
+name: Validate site
 
 on:
   push:
@@ -7,14 +7,22 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
-
+  validate:
     runs-on: ubuntu-latest
-
     steps:
     - uses: actions/checkout@v4
-    - name: Build the site in the jekyll/builder container
+    - name: Check bundled data and page scripts parse
       run: |
-        docker run \
-        -v ${{ github.workspace }}:/srv/jekyll -v ${{ github.workspace }}/_site:/srv/jekyll/_site \
-        jekyll/builder:latest /bin/bash -c "chmod -R 777 /srv/jekyll && jekyll build --future"
+        node --check data.js
+        python3 -m py_compile tools/update-data.py
+        python3 - <<'PY'
+        import json, re
+        s = open('data.js', encoding='utf-8').read()
+        data = json.loads(s[s.index('{'):s.rindex('}') + 1])
+        total = sum(len(l['articles']) for l in data['laws'])
+        assert len(data['laws']) == 10 and total > 2500, (len(data['laws']), total)
+        page = open('index.html', encoding='utf-8').read()
+        assert 'google.com/search' not in page, 'online search must not come back'
+        assert '網站資訊最後更新日期' in page
+        print(f"OK: {len(data['laws'])} laws, {total} articles, snapshot {data['updated']}")
+        PY
